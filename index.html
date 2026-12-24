@@ -109,11 +109,12 @@ textarea:focus{outline:none;border-color:var(--accent)}
 .case-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
 .board{position:relative;background:var(--board);border-radius:16px;padding:24px 28px 28px}
 .board svg.threads{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
-.loop{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"a b" "d c";gap:44px 48px;position:relative;z-index:1}
-.slot-0{grid-area:a}.slot-1{grid-area:b}.slot-2{grid-area:c}.slot-3{grid-area:d}
+/* цепочка-«паровозик» змейкой: 1→2 ↓ 3→4(влево) ↓ 5→6, петля не замыкается */
+.loop{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"a b" "d c" "e f";gap:44px 48px;position:relative;z-index:1}
+.slot-0{grid-area:a}.slot-1{grid-area:b}.slot-2{grid-area:c}.slot-3{grid-area:d}.slot-4{grid-area:e}.slot-5{grid-area:f}
 .note{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;border:0;background:var(--paper);border-radius:6px;padding:20px 13px 13px;box-shadow:var(--shadow);min-height:128px;font-size:.88rem;line-height:1.38;cursor:pointer;transition:opacity .5s,transform .2s,box-shadow .2s;min-width:0}
 .note::before{content:"";position:absolute;top:7px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--thread);box-shadow:0 1px 2px rgba(0,0,0,.3)}
-.slot-0{transform:rotate(-1deg)}.slot-1{transform:rotate(.8deg)}.slot-2{transform:rotate(-.6deg)}.slot-3{transform:rotate(1deg)}
+.slot-0{transform:rotate(-1deg)}.slot-1{transform:rotate(.8deg)}.slot-2{transform:rotate(-.6deg)}.slot-3{transform:rotate(1deg)}.slot-4{transform:rotate(-.8deg)}.slot-5{transform:rotate(.6deg)}
 .note .lbl{font-family:var(--f-label);font-weight:600;font-size:.625rem;line-height:.875rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .note .txt{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .note.empty{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);cursor:default;align-items:center;justify-content:center;text-align:center;color:var(--muted)}
@@ -123,17 +124,13 @@ textarea:focus{outline:none;border-color:var(--accent)}
 .note.current::before{background:var(--accent)}
 .note.pop{animation:pop .45s cubic-bezier(.2,.9,.3,1.3)}
 @keyframes pop{from{transform:scale(.6) rotate(-6deg);opacity:0}}
-.pickable .note{animation:breathe 2.2s ease-in-out infinite}
-.pickable .note:hover{transform:translateY(-3px)}
+.pickable .note.can{animation:breathe 2.2s ease-in-out infinite}
+.pickable .note.can:hover{transform:translateY(-3px)}
 @keyframes breathe{50%{box-shadow:0 0 0 3px color-mix(in srgb,var(--key) 45%,transparent),var(--shadow)}}
 .note.key{box-shadow:0 0 0 3px var(--key),var(--shadow);animation:none;opacity:1!important}
 .note.key::after{content:"Ключевая улика";position:absolute;top:-11px;right:8px;background:var(--key);color:var(--ink);font-family:var(--f-label);font-weight:600;font-size:.625rem;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:4px}
-.center{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:var(--paper);color:var(--thread);display:grid;place-items:center;font-size:1.3rem;box-shadow:var(--shadow);z-index:3}
-.center.spin{animation:spin 1s ease-out}
-@keyframes spin{from{transform:rotate(-360deg) scale(.4)}}
 .board.faded .loop .note:not(.key){opacity:.42}
 .board.faded .thread{opacity:.3}
-.board.faded .center{opacity:.5}
 .thread{fill:none;stroke:var(--thread);stroke-width:2.2;stroke-linecap:round;transition:opacity .5s}
 .arrow-t{fill:var(--thread)}
 .arrow-p{fill:var(--path)}
@@ -153,10 +150,24 @@ textarea:focus{outline:none;border-color:var(--accent)}
 .panel{display:flex;flex-direction:column;gap:16px;background:var(--paper);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
 .panel .step-title{font-size:1.25rem;line-height:1.625rem}
 .qlabel{display:flex;flex-direction:column;gap:4px;font-family:var(--f-display);font-weight:600;font-size:1rem;line-height:1.25rem}
-.example{font-size:.92rem;color:var(--muted);border-left:2px solid var(--line);padding-left:12px}
+.example{font-size:.92rem;color:var(--muted);border-left:2px solid var(--line);padding-left:12px;display:flex;flex-direction:column;gap:4px}
 .example b{font-family:var(--f-label);font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
-details.lera summary{cursor:pointer;color:var(--accent);font-family:var(--f-label);font-weight:600;font-size:.875rem}
-details.lera p{margin-top:8px;font-size:.92rem;color:var(--muted)}
+.example .pre{white-space:pre-line}
+.example ul{margin:0;padding-left:18px}
+.qbox{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:10px}
+.qbox legend{padding:0;margin-bottom:10px}
+.flabel{font-size:.92rem;color:var(--ink);margin-bottom:-4px}
+textarea.sm{min-height:64px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 12px 7px 9px;border-radius:999px;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer;font-size:.92rem;line-height:1.25;user-select:none;-webkit-tap-highlight-color:transparent}
+.chip input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.chip .ck{flex:none;width:16px;height:16px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--line);display:grid;place-items:center;font-size:.7rem;line-height:1;color:transparent}
+.chip:has(input:checked){box-shadow:inset 0 0 0 2px var(--accent)}
+.chip input:checked+.ck{background:var(--accent);box-shadow:none;color:var(--accent-ink)}
+.chip input:focus-visible+.ck{outline:2.5px solid var(--accent);outline-offset:2px}
+.fix{display:flex;flex-direction:column;gap:10px;padding-top:16px;border-top:1px dashed var(--sep)}
+.summary .when{padding-bottom:0;border-bottom:0}
+.summary .when span{font-family:var(--f-label);font-weight:600;font-size:.75rem;line-height:1rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .hint{font-size:.92rem;color:var(--muted)}
 .picked{border-radius:10px;padding:12px 14px;box-shadow:inset 0 0 0 2px var(--key)}
 .picked .mono{color:var(--ink)}
@@ -211,8 +222,8 @@ details.lera p{margin-top:8px;font-size:.92rem;color:var(--muted)}
   .crow .btn{padding-inline:16px}
   .crow .btn:not(.ghost){flex:1}
   .board{padding:20px 18px 22px}
-  .loop{gap:38px 34px}
-  .note{padding:18px 10px 10px;font-size:.84rem;min-height:118px}
+  .loop{gap:32px 30px}
+  .note{padding:18px 10px 10px;font-size:.84rem;min-height:100px}
   .branch{gap:28px}
   .branch .note{flex-basis:58%}
   .panel{padding:18px}
@@ -246,27 +257,71 @@ var SCEN=[
  {id:10,t:'Перезанять, чтобы переотдать',d:'*пишет сообщение* «Заюш, слушай, можешь одолжить 5 тыс? У меня зарплата через три дня, я тебе сразу переведу, как придет».'},
  {id:11,t:'Кредит всегда выручит',d:'— Тебе вообще ок, что ты берешь 1 млн, а заплатишь 5 со всеми процентами?! — Ой, не начинай! Я сейчас возьму, а через пару месяцев мне прибавку обещали, я быстренько все и закрою!'}
 ];
+/* Тексты шага 2 и примеры — дословно из Google Doc, вкладка «игра» (финальная версия 23.12.2026) */
+var EMO=["Тревога", "Страх", "Беспокойство", "Интерес", "Любопытство", "Злость", "Раздражение", "Беспомощность", "Безнадежность", "Неуверенность", "Уверенность", "Грусть", "Тоска", "Печаль", "Вдохновение", "Мотивация", "Досада", "Спокойствие", "Безразличие", "Одиночество", "Подавленность", "Уныние", "Отчаяние", "Нетерпение"];
+var THO=["Я еще не доросла до такого.", "Мне надо еще немного подучиться.", "Я не справлюсь.", "Да ничего страшного не случится.", "Как-нибудь все образуется.", "Я справлюсь.", "У меня получится.", "Глупо даже пытаться.", "Один раз живем!", "Надо просто немного подождать.", "Мама бы не одобрила.", "Бабушка бы надо мной посмеялась.", "Все как-то выкручиваются, и я выкручусь.", "Все так живут."];
+var EX={
+ 1:{"u": "Яна соглашается на более низкую оплату, чем обычно берут специалисты ее уровня.", "s": ["Согласилась на проект, за который другие специалисты просили на 40% больше.", "Сделала скидку 50% заказчику, который пришел по рекомендации.", "Когда искала работу, специально занизила ожидаемую зарплату, чтобы ее хоть куда-нибудь взяли."], "now": "Яна чувствует радость, что получила проект и может себя прокормить, не умрет под мостом без денег.", "later": "Яна испытывает сильную тревогу из-за того, что мало попросила. Она чувствует обиду на себя и жалость к себе, потому что работает много за гроши. Завидует тем, кто может устанавливать адекватные своим навыкам цены. Пашет, как проклятая, а денег больше не становится.", "key": "Яна поняла, что сбой начинается на уровне эмоций — она сильно тревожится из-за того, что может остаться без денег, поэтому соглашается хотя бы на что-то."},
+ 2:{"u": "Обычно Инна помогает друзьям бесплатно.", "s": ["В прошлом месяце сделала подруге дизайн-проект для дома.", "Помогла коллеге с дизайном квартиры.", "Бесплатно сделала дизайн комнаты для знакомой сестры."], "now": "Инна чувствует облегчение от того, что не надо договариваться о цене.\nА еще — ее поддерживает интерес к проекту, потому что она любит свою работу.", "later": "Потом Инна выгорает от взятых на себя обязательств — часто бесплатные проекты для знакомых приходится переделывать больше раз, чем для платных клиентов.", "key": "Инна поняла, что сбой происходит на уровне мыслей. Она думает, что брать деньги со знакомых нельзя. Бабушка всегда говорила, что надо помогать близким людям, потом добро вернется."},
+ 3:{"u": "Обычно Ева ждет, пока «сами предложат и сами все дадут». Ей очень нравится эта фраза из романа «Мастер и Маргарита».", "s": ["Уже три года ждет повышения в должности.", "Два месяца ждет резолюции шефа по ее проекту.", "Ждет, что ее заслуги признают и отметят хотя бы на одном корпоративе компании."], "now": "Ева избегает столкновения с возможным отказом и неприятными эмоциями после него.", "later": "Ева видит, что в очередной раз повысили не ее, а коллегу, который работает в компании всего полгода. Только он сходил к шефу с предложениями, которые может реализовать на новой должности, и результатами работы.", "key": "Ева видит, что сбой происходит на уровне действий: она не делает ничего, чтобы «продвинуть» свою кандидатуру и сделать свои достижения заметными для начальства."},
+ 4:{"u": "Обычно Кристина отказывается от перспективных возможностей, потому что считает, что недостаточно знает и умеет.", "s": ["Отказалась провести семинар по налогам, хотя можно было заработать приличную сумму.", "Отклонила предложение о повышении.", "Провела бесплатные консультации вместо платных для трех знакомых мужа, которые открыли бизнес."], "now": "Кристина получает спокойствие: можно еще немного отложить реальные действия, результаты которых могут быть не теми, на которые девушка рассчитывает. Так она защищается от возможных разочарования и тревоги.", "later": "Кристина смотрит семинар, на который ее приглашали спикером, — и очень расстраивается. Она видит, что другой спикер разбирается в теме гораздо хуже, чем она. Ей обидно, что он согласился выступить, а она так и сидит в тени.", "key": "Кристина осознает, что ее решениями управляет страх. Она боится проявиться и действовать как независимый эксперт."},
+ 5:{"u": "Катю очень любят на работе, потому что она никогда не отказывается от подработок.", "s": ["Год не ходила в отпуск, но брала на себя обязанности всех коллег.", "Готова выйти на работу в выходные.", "Всегда задерживается допоздна."], "now": "Сразу Катя получает деньги и ощущение, что у нее все под контролем.", "later": "Потом Катя чувствует усталость и разочарование. Деньги-то вроде копятся, а вот желания их тратить уже нет. Да и времени тоже.", "key": "Катя замечает, что всегда чувствует тревогу, когда соглашается на переработки. И это постоянное беспокойство мешает ей остановиться и подумать, что делать вместо лишней работы и как развиваться, чтобы зарабатывать больше без дополнительной нагрузки."},
+ 6:{"u": "Обычно Леся машинально заходит на любимый маркетплейс или в молл около дома, когда ее что-то выводит из себя.", "s": ["После ссоры с парнем она купила платье.", "Когда начальник накричал, оплатила 15 позиций в корзине на маркетплейсе.", "В ноябре из-за плохого настроения купила дорогую кофемашину."], "now": "Сразу после покупки Леся чувствует себя спокойнее, ее настроение улучшается.", "later": "Потом Лесе приходится ужиматься в расходах до зарплаты, она чувствует себя виноватой за то, что потратила лишнего.", "key": "Леся замечает, что не умеет выдерживать сложные эмоции. Шопинг стал для нее быстрым способом «снять стресс», но проблем он не решает."},
+ 7:{"u": "Лиза обычно ни в чем себе не отказывает. Она считает, что один раз живем, а значит — надо брать от жизни самое лучшее.", "s": ["Она покупает новый Айфон сразу, как он выходит.", "Она сменила уже 5 машин за 2 года, потому что выходили более стильные модели.", "Она обновляет гардероб каждый сезон, чтобы быть «в тренде»."], "now": "Сразу Лиза чувствует себя исключительной. Она ощущает восторг от обладания новой вещью и получает восторженные комментарии от окружающих.", "later": "Потом Лиза страдает от того, что снова залезла в кредит, что деньги без толку крутятся между дебетовой картой и кредиткой, а очередная новинка быстро устаревает.", "key": "Лиза замечает, что покупать каждую новинку ее заставляют мысли «Один раз живем» и «Ни в чем себе не отказывай!»"},
+ 8:{"u": "Обычно Марина долго экономит на всем, но потом спускает деньги в один момент.", "s": ["Потратила все накопления на путевку на Мальдивы.", "Деньги, которые планировала потратить на ремонт комнаты, отдала за билет в вип-ложу на концерт.", "На всю сумму, которую хотела внести первым платежом за машину, купила норковую шубу."], "now": "Сразу Марина чувствует удовлетворение и ощущение, что вот теперь-то начала о себе заботиться. Ее накрывает эйфория от дорогой покупки.", "later": "Спустя какое-то время Марину накрывает чувство вины. Покупка уже не приносит радости, а служит напоминанием о том, как бездумно она потратила все, что так долго копила.", "key": "Марина замечает, что сбой происходит на уровне эмоций. При каждой крупной покупке она злится на себя за то, что во всем себе отказывает."},
+ 9:{"u": "Ира умеет зарабатывать и копить деньги. Однако тратить их не научилась.", "s": ["Так и держит на банковском счете сумму, накопленную на машину.", "Деньги, отложенные на ремонт, лежат в специальной шкатулке.", "Деньги, подаренные мужчиной со словами «купи себе то кольцо, которое хотела, я просто не знаю твой размер», — так и лежат в конверте."], "now": "Сразу, когда отказывается тратить, Ира чувствует себя не так тревожно, как обычно, — с ее подушкой безопасности можно даже не работать целый год.", "later": "Потом Иру накрывает тоска по упущенным возможностям: машины выросли в цене, придется копить еще, а кольца уже нет в наличии, и в магазине сказали, что такой модели больше не будет.", "key": "Ира замечает, что тратить деньги на то, что вообще-то давно хотелось, ей мешают слова, которые она часто слышала в детстве от любимой бабушки: «Без нужды живет, кто деньги бережет». Ира так и представляет, как бабушка бы осудила ее за дорогие покупки и назвала «транжирой»."},
+ 10:{"u": "Нелли часто не хватает денег до зарплаты — и она занимала уже у всех своих знакомых.", "s": ["В марте заняла у подруги, чтобы отдать долг брату.", "Летом заняла у брата, чтобы вернуть долг подруге.", "В декабре поняла, что не хватает на праздничный наряд, и заняла у коллеги «до премии»."], "now": "Сразу Нелли чувствует облегчение — не надо переживать, как расплатиться по счетам и в магазине.", "later": "Потом Нелли чувствует напряжение и злость на себя, когда приходится отдавать долг. Со своими деньгами расставаться не хочется.", "key": "Нелли замечает, что сбой происходит на уровне действий — она просто не умеет обращаться с деньгами и планировать свои расходы."},
+ 11:{"u": "Обычно Настя не копит на крупные покупки. У нее длинная и хорошая кредитная история, и банки всегда одобряют ей кредиты.", "s": ["Настя купила в кредит новый телефон.", "Кредит на машину выплачивать еще 6 лет, но Настя уже заплатила в два раза больше реальной стоимости автомобиля.", "Настя постоянно берет и мелкие кредиты — например, на дорогую одежду на маркетплейсах."], "now": "Сразу Настя получает удовлетворение от покупки и возможность платить потом, не задумываясь о накоплениях.", "later": "Потом Настя задумывается: а не стоило ли немного подождать? Да и радость от новых вещей быстро улетучивается.", "key": "Настя замечает, что ее подводят эмоции. Нетерпение заставляет принимать необдуманные решения."}
+};
+/* t: u — «Обычно я…» + 3 ситуации; pick — галочки + свои варианты; text — одно поле. ex — какой пример сценария показать */
 var QS=[
- {q:'Что произошло?',short:'Что произошло',sum:'Когда происходит',lera:'подруга сказала, что в ее компании открыт конкурс на большой заказ для дизайнера.'},
- {q:'Что я сделала?',short:'Что я сделала',sum:'Я обычно',lera:'Я сказала, что мне пока рано, надо еще подучиться, чтобы в таком участвовать.'},
- {q:'Что мне это дало сразу?',short:'Что дало сразу',sum:'Сразу это дает мне',lera:'Сразу я сняла с себя ответственность: не участвую — значит, не провалюсь, никто надо мной не посмеется.'},
- {q:'Что случилось потом?',short:'Что случилось потом',sum:'Но позднее',lera:'Когда конкурс закончился, работу победителя выставили на сайте компании. Оказалось, что я уже делала подобные проекты, даже лучше. Было очень обидно.'}
+ {t:'u',q:'1. Что обычно происходит?',hint:'Приведи три примера повторяющегося сценария. Это поможет выявить закономерности.',short:'Что обычно происходит',sum:'Мой повторяющийся сценарий…',ex:'u'},
+ {t:'pick',q:'2. Что ты чувствуешь в подобных ситуациях?',hint:'Эмоции могут быть разные: как позитивные, так и негативные. Отметь самые яркие, которые обычно испытываешь.',short:'Что чувствую',sum:'я чувствую…',opts:EMO},
+ {t:'pick',q:'3. Что ты думаешь в подобных ситуациях?',hint:'Отметь подходящие мысли и запиши свои.',short:'Что думаю',sum:'я думаю…',opts:THO},
+ {t:'text',q:'4. Что ты делаешь?',hint:'Подсказка: выпиши свои конкретные действия, которые отметила в ответе на вопрос «Что происходит?»',short:'Что делаю',sum:'я делаю…'},
+ {t:'text',q:'5. Что получаешь сразу?',short:'Что получаю сразу',sum:'Сразу это дает мне',ex:'now'},
+ {t:'text',q:'6. Что ты получаешь потом? Какие последствия наступают?',short:'Что получаю потом',sum:'Но позднее',ex:'later'}
 ];
-var STEPS=['Сценарий','Улики','Ключевой момент','Новый ход','Сделай это'];
-var KEY='money-game-v1';
+var NQ=QS.length;
+/* какие улики можно выбрать ключевыми на шаге 3. В тексте практики: «Нажми на нужную карточку» — любую */
+var PICKABLE=[0,1,2,3,4,5];
+var STEPS=['Сценарий','Улики','Ключевой момент','Внеси изменения','Дело раскрыто'];
+var KEY='money-game-v2';
 var CARD=function(id){return 'cards/'+id+'.webp';}; /*CARDS*/
 
 var S={cases:[],seq:0};
 try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&Array.isArray(p.cases))S=p;}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 
-var view='intro',cur=null,anim=null,editMove=false,editResult=false,modalSc=null,modalRO=false;
+var view='intro',cur=null,anim=null,editResult=false,modalSc=null,modalRO=false;
 var app=document.getElementById('app'),modal=document.getElementById('modal'),toastEl=document.getElementById('toast');
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function sc(id){for(var i=0;i<SCEN.length;i++)if(SCEN[i].id===id)return SCEN[i];return SCEN[0];}
 function getCase(){for(var i=0;i<S.cases.length;i++)if(S.cases[i].id===cur)return S.cases[i];return null;}
-function filled(c){return c.a.filter(function(x){return x;}).length;}
+/* ответы: u → {u,s:[3]}, pick → {p:[...],o}, text → строка */
+function has(q,v){
+  if(!v)return false;var t=QS[q].t;
+  if(t==='u')return !!(v.u&&v.u.trim());
+  if(t==='pick')return !!((v.p&&v.p.length)||(v.o&&v.o.trim()));
+  return !!String(v).trim();
+}
+function ok(c,i){return has(i,c.a[i]);}
+function filled(c){var n=0;for(var i=0;i<NQ;i++)if(ok(c,i))n++;return n;}
+function ansText(q,v,full){
+  if(!has(q,v))return '';var t=QS[q].t;
+  if(t==='u'){
+    var s=(v.s||[]).map(function(x,k){return x&&x.trim()?'Ситуация '+(k+1)+': '+x.trim():'';}).filter(Boolean);
+    return v.u.trim()+(full&&s.length?'\n\n'+s.join('\n'):'');
+  }
+  if(t==='pick'){var a=(v.p||[]).slice();if(v.o&&v.o.trim())a.push(v.o.trim());return a.join(q===1?', ':' ');}
+  return String(v).trim();
+}
+function exHTML(c,kind){
+  var e=EX[c.sc];if(!e||!e[kind])return '';
+  if(kind==='u')return '<div class="example"><b>Пример</b><p>'+esc(e.u)+'</p><p>Например:</p><ul>'+e.s.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>';
+  return '<div class="example"><b>Пример</b><p class="pre">'+esc(e[kind])+'</p></div>';
+}
 function deadline(c){return new Date((c.solvedAt||Date.now())+7*864e5).toLocaleDateString('ru-RU',{day:'numeric',month:'long'});}
 function caseNo(c){return 'Дело № '+String(c.n).padStart(3,'0');}
 function status(c){
@@ -298,10 +353,10 @@ function introHTML(){
     list+
     '<section class="how"><h2>Как идет расследование</h2><ol>'+
     '<li><b>Выбери сценарий</b><span>Карту с историей, в которой узнаешь себя.</span></li>'+
-    '<li><b>Собери улики</b><span>Ответь на четыре вопроса о своей истории.</span></li>'+
+    '<li><b>Собери улики</b><span>Ответь на шесть вопросов о своей истории.</span></li>'+
     '<li><b>Найди ключевой момент</b><span>Тот, из-за которого история повторяется.</span></li>'+
     '<li><b>Внеси изменения</b><span>Придумай, что можно сделать иначе.</span></li>'+
-    '<li><b>Сделай это</b><span>Попробуй новый ход в ближайшие 7 дней.</span></li>'+
+    '<li><b>Дело раскрыто</b><span>Попробуй новый ход в ближайшие 7 дней.</span></li>'+
     '</ol></section>';
 }
 function pickHTML(){
@@ -328,7 +383,7 @@ function bindCarousel(){
   },{passive:true});
 }
 function noteHTML(c,i){
-  var cls='note slot-'+i,txt=c.a[i];
+  var cls='note slot-'+i,txt=ansText(i,c.a[i]);
   if(!txt){
     var isCur=c.step===2&&c.q===i;
     return '<div class="'+cls+' empty'+(isCur?' current':'')+'"><span class="q">?</span><span class="lbl">Улика '+(i+1)+'</span></div>';
@@ -336,18 +391,18 @@ function noteHTML(c,i){
   if(c.step===2&&c.q===i)cls+=' current';
   if(c.key===i&&c.step>=3)cls+=' key';
   if(anim&&anim.note===i)cls+=' pop';
-  var label=c.step===3?'Выбрать улику «'+QS[i].short+'» ключевой':QS[i].short+': '+txt;
+  var pick=c.step===3&&PICKABLE.indexOf(i)>=0;
+  if(pick)cls+=' can';
+  var label=pick?'Выбрать улику «'+QS[i].short+'» ключевой':QS[i].short+': '+txt;
   return '<button class="'+cls+'" data-act="note" data-i="'+i+'" aria-label="'+esc(label)+'"><span class="lbl">'+(i+1)+' · '+QS[i].short+'</span><span class="txt">'+esc(txt)+'</span></button>';
 }
 function boardHTML(c){
   var cls='board'+(c.step===3?' pickable':'')+(c.step>=4&&c.move?' faded':'');
-  var closed=filled(c)===4;
   var h='<div class="'+cls+'" aria-label="Доска с уликами"><svg class="threads" aria-hidden="true"><defs>'+
     '<marker id="mk-t" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrow-t" d="M0 0L10 5L0 10z"/></marker>'+
     '<marker id="mk-p" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrow-p" d="M0 0L10 5L0 10z"/></marker>'+
     '</defs><g class="g-threads"></g><g class="g-branch"></g></svg>'+
-    '<div class="loop">'+[0,1,2,3].map(function(i){return noteHTML(c,i);}).join('')+
-    (closed?'<span class="center'+(anim&&anim.closed?' spin':'')+'" title="Петля замкнулась" aria-hidden="true">↻</span>':'')+'</div>';
+    '<div class="loop">'+QS.map(function(q,i){return noteHTML(c,i);}).join('')+'</div>';
   if(c.step>=4&&c.move&&c.key!=null){
     var pop=anim&&anim.branch?' pop':'';
     h+='<div class="branch"><button class="note move'+pop+'" data-act="note" data-i="move" aria-label="'+esc('Новый ход: '+c.move)+'"><span class="lbl">Новый ход</span><span class="txt">'+esc(c.move)+'</span></button>';
@@ -360,52 +415,62 @@ function boardHTML(c){
 function panelHTML(c){
   var k=c.key;
   if(c.step===2){
-    if(c.q>=4){
-      return '<p class="eyebrow">Шаг 2 · все улики собраны</p><h3 class="step-title">Петля замкнулась</h3>'+
-        '<p>Все четыре улики на доске, и нить между ними вернулась к началу. Посмотри на всю цепочку: так этот сценарий и повторяется снова и снова.</p>'+
-        '<p class="hint">Чтобы поправить улику, нажми на нее на доске.</p>'+
-        '<div class="actions"><button class="btn" data-act="to-step" data-n="3">Найти ключевой момент</button></div>';
+    var qi=Math.min(c.q,NQ-1),q=QS[qi],val=(c.drafts&&c.drafts[qi])||c.a[qi]||null,form;
+    if(q.t==='u'){
+      val=val||{u:'',s:['','','']};
+      form='<div class="qbox"><p class="qlabel">'+q.q+'</p><p class="hint">'+q.hint+'</p>'+
+        '<label class="flabel" for="a-u">Обычно я… (запиши свой повторяющийся сценарий)</label>'+
+        '<textarea id="a-u" class="sm" rows="2">'+esc(val.u)+'</textarea>'+
+        [0,1,2].map(function(k){return '<label class="flabel" for="a-s'+k+'">Ситуация '+(k+1)+'</label><textarea id="a-s'+k+'" class="sm" rows="2">'+esc(val.s[k])+'</textarea>';}).join('')+'</div>';
+    } else if(q.t==='pick'){
+      val=val||{p:[],o:''};
+      form='<fieldset class="qbox"><legend class="qlabel">'+q.q+'</legend><p class="hint">'+q.hint+'</p><div class="chips" id="a-chips">'+
+        q.opts.map(function(o){return '<label class="chip"><input type="checkbox" name="a-pick" value="'+esc(o)+'"'+(val.p.indexOf(o)>=0?' checked':'')+'><span class="ck" aria-hidden="true">✓</span>'+esc(o)+'</label>';}).join('')+
+        '</div><label class="flabel" for="a-own">Свои варианты:</label><textarea id="a-own" class="sm" rows="2">'+esc(val.o)+'</textarea></fieldset>';
+    } else {
+      form='<label class="qlabel" for="ans">'+q.q+'</label>'+(q.hint?'<p class="hint">'+q.hint+'</p>':'')+
+        '<textarea id="ans" rows="4" placeholder="Коротко, своими словами">'+esc(val||'')+'</textarea>';
     }
-    var q=QS[c.q],val=c.a[c.q]||(c.drafts&&c.drafts[c.q])||'';
-    return '<p class="eyebrow">Шаг 2 · улика '+(c.q+1)+' из 4</p><h3 class="step-title">Собери улики</h3>'+
-      (c.q===0?'<p>Последовательно открой карточки и кратко ответь на вопросы о выбранном сценарии. Можно писать прямо в карточке под вопросом.</p>'+
-        '<p class="example"><b>Например:</b> Лера — отличный дизайнер, но ей всегда кажется, что знаний и опыта недостаточно, чтобы брать заказы дороже. В карточках ты увидишь, как она отвечала на вопросы.</p>':'')+
-      '<label class="qlabel" for="ans">'+q.q+'</label>'+
-      '<textarea id="ans" rows="4" placeholder="Коротко, своими словами">'+esc(val)+'</textarea>'+
-      '<p class="example"><b>Лера:</b> '+q.lera+'</p>'+
-      '<div class="actions">'+(c.q>0?'<button class="btn ghost" data-act="prev-q">Назад</button>':'')+'<button class="btn" data-act="add-ev">Положить на доску</button></div>';
+    return '<p class="eyebrow">Шаг 2 · улика '+(qi+1)+' из '+NQ+'</p><h3 class="step-title">Собери улики</h3>'+
+      (qi===0?'<p>Последовательно ответь на вопросы о выбранном сценарии. Можно писать прямо в карточке под вопросом.</p>':'')+
+      form+(q.ex?exHTML(c,q.ex):'')+
+      '<div class="actions">'+(qi>0?'<button class="btn ghost" data-act="prev-q">Назад</button>':'')+'<button class="btn" data-act="add-ev">Положить на доску</button></div>';
   }
   if(c.step===3){
     return '<p class="eyebrow">Шаг 3</p><h3 class="step-title">Найди ключевой момент</h3>'+
-      '<p>Когда ответишь на вопросы, посмотри на всю цепочку. Подумай, какой момент заставляет эту историю повторяться? Нажми на нужную карточку.</p>'+
-      (k==null?'<p class="hint">Нажми на одну из четырех улик на доске.</p>':
-        '<div class="picked"><span class="mono">Ключевая улика · '+QS[k].short+'</span><p>'+esc(c.a[k])+'</p></div><p class="hint">Передумала? Нажми на другую улику.</p>')+
+      '<p>Когда ответишь на вопросы, посмотри на всю цепочку. Подумай, что заставляет эту историю повторяться? Нажми на нужную карточку.</p>'+
+      exHTML(c,'key')+
+      (k==null?'<p class="hint">Нажми на одну из улик на доске.</p>':
+        '<div class="picked"><span class="mono">Ключевая улика · '+QS[k].short+'</span><p>'+esc(ansText(k,c.a[k]))+'</p></div><p class="hint">Передумала? Нажми на другую улику.</p>')+
       '<div class="actions"><button class="btn ghost" data-act="to-step" data-n="2">Назад</button>'+(k==null?'':'<button class="btn" data-act="to-step" data-n="4">Внести изменения</button>')+'</div>';
   }
   if(c.step===4){
-    if(c.move&&!editMove){
-      return '<p class="eyebrow">Шаг 4</p><h3 class="step-title">Новый путь проложен</h3>'+
-        '<p>Старая петля осталась на доске, но стала бледнее. От ключевой улики теперь идет новая ветка. Чем она закончится, ты узнаешь только после реальной попытки.</p>'+
-        '<div class="actions"><button class="btn ghost" data-act="edit-move">Изменить ход</button><button class="btn" data-act="to-step" data-n="5">Раскрыть дело</button></div>';
-    }
+    var f=c.fixDraft||c.fix||{};
     return '<p class="eyebrow">Шаг 4</p><h3 class="step-title">Внеси изменения</h3>'+
-      '<p>Представь, что в следующий раз в похожей ситуации ты можешь изменить один момент этой истории, чтобы сломать привычный сценарий.</p>'+
-      '<div class="picked"><span class="mono">Ключевая улика · '+QS[k].short+'</span><p>'+esc(c.a[k])+'</p></div>'+
-      '<label class="qlabel" for="move">Что, на твой взгляд, можно сделать иначе?</label>'+
-      '<textarea id="move" rows="3" placeholder="Мой новый ход">'+esc(c.move||c.moveDraft||'')+'</textarea>'+
-      '<p class="example"><b>Например:</b> Клиент просит скидку → я беру паузу и предлагаю уменьшить объем → ?</p>'+
-      '<div class="actions"><button class="btn ghost" data-act="to-step" data-n="3">Назад</button><button class="btn" data-act="set-move">Проложить новый путь</button></div>';
+      '<p>Когда ключевая улика найдена, подумай, что ты можешь изменить на этом этапе. Например, успокоить эмоции или возразить мыслям.</p>'+
+      '<div class="picked"><span class="mono">Ключевая улика · '+QS[k].short+'</span><p>'+esc(ansText(k,c.a[k]))+'</p></div>'+
+      '<div class="fix"><label for="fix-emo">Если ты понимаешь, что «сбой» происходит на уровне эмоций — подбери для себя способ самоуспокоения. Бесплатные практики по работе с эмоциями ты найдешь в разделе «Психосутра» приложения Mindspa. Уже знаешь способы снизить интенсивность сложной эмоции? Запиши их сюда:</label>'+
+        '<textarea id="fix-emo" class="sm" rows="2">'+esc(f.emo||'')+'</textarea></div>'+
+      '<div class="fix"><label for="fix-th">Если ты понимаешь, что «сбой» происходит на уровне мыслей, попробуй «разделиться» с ними с помощью фразы «У меня есть мысль…».</label>'+
+        '<p class="example">Например: «У меня есть мысль, что мне надо еще немного поучиться» или «У меня есть мысль, что мне срочно нужно совершить дорогую покупку».</p>'+
+        '<textarea id="fix-th" class="sm" rows="2">'+esc(f.th||'')+'</textarea></div>'+
+      '<div class="fix"><label class="qlabel" for="fix-act">Как по-другому ты можешь действовать, даже если эмоция или мысль остаются?</label>'+
+        '<p class="example">Например, можно чувствовать страх, но озвучивать заказчику реальную стоимость своих услуг, а не заниженную. Или: думать, что нужно срочно купить что-то дорогое, но не сразу оплатить, а положить вещь в корзину на маркетплейсе хотя бы на 2-3 дня.</p>'+
+        '<textarea id="fix-act" rows="3">'+esc(f.act||'')+'</textarea></div>'+
+      '<div class="actions"><button class="btn ghost" data-act="to-step" data-n="3">Назад</button><button class="btn" data-act="set-move">Раскрыть дело</button></div>';
   }
   /* step 5 */
-  var rows=QS.map(function(q,i){return '<div><dt>'+q.sum+'</dt><dd>'+esc(c.a[i])+'</dd></div>';}).join('');
+  var rows='<div><dt>'+QS[0].sum+'</dt><dd>'+esc(ansText(0,c.a[0]))+'</dd></div>'+
+    '<div class="when"><span>Когда это происходит,</span></div>'+
+    QS.slice(1).map(function(q,j){return '<div><dt>'+q.sum+'</dt><dd>'+esc(ansText(j+1,c.a[j+1]))+'</dd></div>';}).join('');
   var mission=(c.result&&!editResult)?
     '<p class="eyebrow">Миссия выполнена</p><p class="result-text">'+esc(c.result)+'</p><div class="actions"><button class="btn ghost" data-act="edit-result">Изменить запись</button></div>':
     '<p class="eyebrow">Финальная миссия · до '+deadline(c)+'</p>'+
     '<p>Твоя финальная миссия — попробовать новый ход как минимум один раз в ближайшие 7 дней. Сделай это — и запиши сюда, что произошло:</p>'+
     '<label class="mono" for="result">Что произошло</label><textarea id="result" rows="3">'+esc(c.result||c.resultDraft||'')+'</textarea>'+
     '<div class="actions"><button class="btn" data-act="save-result">Записать</button></div>';
-  return '<div class="dossier"><span class="stamp">Раскрыто</span><p class="eyebrow">Шаг 5 · '+caseNo(c)+'</p><h3 class="step-title">Сделай это!</h3><p><b>Итак, дело раскрыто!</b></p>'+
-    '<dl class="summary">'+rows+'<div class="new"><dt>Мой новый ход:</dt><dd>'+esc(c.move)+'</dd></div></dl></div>'+
+  return '<div class="dossier"><span class="stamp">Раскрыто</span><p class="eyebrow">Шаг 5 · '+caseNo(c)+'</p><h3 class="step-title">Дело раскрыто!</h3><p><b>Итак, дело раскрыто!</b></p>'+
+    '<dl class="summary">'+rows+'<div class="new"><dt>Я попробую:</dt><dd>'+esc(c.move)+'</dd></div></dl></div>'+
     '<div class="mission">'+mission+'</div>'+
     '<div class="actions"><button class="btn ghost" data-act="copy">Скопировать итог</button><button class="btn ghost" data-act="start">Сыграть другой сценарий</button></div>'+
     '<p class="small">Ответы хранятся только в этом браузере. Вернись сюда после попытки: дело будет ждать в списке «Твои дела».</p>';
@@ -430,28 +495,33 @@ function rpath(pts,r){
   }
   var l=pts[pts.length-1];return d+' L'+l[0]+' '+l[1];
 }
-function segOn(c,i){return !!(c.a[i]&&c.a[(i+1)%4]);}
+function segOn(c,i){return i<NQ-1&&ok(c,i)&&ok(c,i+1);}
 function drawBoard(){
   var board=app.querySelector('.board');if(!board)return;
   var c=getCase();if(!c)return;
   var a=anim;anim=null;
   var br=board.getBoundingClientRect();lastSize=Math.round(br.width)+'x'+Math.round(br.height);
   var svg=board.querySelector('svg.threads');svg.setAttribute('viewBox','0 0 '+br.width+' '+br.height);
-  function R(el){var r=el.getBoundingClientRect();return {l:r.left-br.left,t:r.top-br.top,r:r.right-br.left,b:r.bottom-br.top,cx:(r.left+r.right)/2-br.left,cy:(r.top+r.bottom)/2-br.top};}
-  var N=[0,1,2,3].map(function(i){return R(board.querySelector('.slot-'+i));});
+  /* геометрия без transform: во время анимации появления карточка уменьшена, по getBoundingClientRect нить ушла бы внутрь неё */
+  function R(el){var l=0,t=0,e=el;while(e&&e!==board){l+=e.offsetLeft;t+=e.offsetTop;e=e.offsetParent;}var w=el.offsetWidth,h=el.offsetHeight;return {l:l,t:t,r:l+w,b:t+h,cx:l+w/2,cy:t+h/2};}
+  var N=QS.map(function(q,i){return R(board.querySelector('.slot-'+i));});
   var P=7,sag=8;
-  var segs=[
-    function(){var y=(N[0].cy+N[1].cy)/2;return 'M'+(N[0].r+P)+' '+y+' Q'+((N[0].r+N[1].l)/2)+' '+(y+sag)+' '+(N[1].l-P)+' '+y;},
-    function(){var x=(N[1].cx+N[2].cx)/2;return 'M'+x+' '+(N[1].b+P)+' Q'+(x+sag)+' '+((N[1].b+N[2].t)/2)+' '+x+' '+(N[2].t-P);},
-    function(){var y=(N[2].cy+N[3].cy)/2;return 'M'+(N[2].l-P)+' '+y+' Q'+((N[2].l+N[3].r)/2)+' '+(y+sag)+' '+(N[3].r+P)+' '+y;},
-    function(){var x=(N[3].cx+N[0].cx)/2;return 'M'+x+' '+(N[3].t-P)+' Q'+(x-sag)+' '+((N[3].t+N[0].b)/2)+' '+x+' '+(N[0].b+P);}
-  ];
+  /* отрезок i → i+1: в одном ряду — горизонтально (провисает вниз), в одной колонке — вертикально */
+  function seg(i){
+    var A=N[i],B=N[i+1];
+    if(Math.abs(A.cy-B.cy)<Math.abs(A.cx-B.cx)){
+      var y=(A.cy+B.cy)/2,x1=A.cx<B.cx?A.r+P:A.l-P,x2=A.cx<B.cx?B.l-P:B.r+P;
+      return 'M'+x1+' '+y+' Q'+((x1+x2)/2)+' '+(y+sag)+' '+x2+' '+y;
+    }
+    var x=(A.cx+B.cx)/2,sd=A.cx<N[0].cx+1?-sag:sag;
+    return 'M'+x+' '+(A.b+P)+' Q'+(x+sd)+' '+((A.b+B.t)/2)+' '+x+' '+(B.t-P);
+  }
   var NS='http://www.w3.org/2000/svg',gt=svg.querySelector('.g-threads'),gb=svg.querySelector('.g-branch');
   gt.innerHTML='';gb.innerHTML='';
   var animSegs=(a&&a.segs)||[],order=0;
-  for(var i=0;i<4;i++){
+  for(var i=0;i<NQ-1;i++){
     if(!segOn(c,i))continue;
-    var p=document.createElementNS(NS,'path');p.setAttribute('class','thread');p.setAttribute('d',segs[i]());gt.appendChild(p);
+    var p=document.createElementNS(NS,'path');p.setAttribute('class','thread');p.setAttribute('d',seg(i));gt.appendChild(p);
     if(animSegs.indexOf(i)>=0&&p.getTotalLength){
       (function(p,delay){
         var len=p.getTotalLength();p.style.strokeDasharray=len;p.style.strokeDashoffset=len;
@@ -465,9 +535,10 @@ function drawBoard(){
   }
   var mv=board.querySelector('.note.move');
   if(mv&&c.key!=null){
-    var M=R(mv),n=N[c.key],loopB=Math.max(N[2].b,N[3].b),midY=(loopB+M.t)/2,pts;
-    if(c.key>=2)pts=[[n.cx,n.b+P],[n.cx,midY],[M.cx,midY],[M.cx,M.t-P]];
-    else{var side=c.key===0?-1:1,sx=c.key===0?n.l-P:n.r+P,ox=c.key===0?n.l-Math.min(16,n.l-4):n.r+Math.min(16,br.width-n.r-4);
+    var M=R(mv),n=N[c.key],loopB=Math.max.apply(null,N.map(function(x){return x.b;})),midY=(loopB+M.t)/2,pts;
+    var lastRow=c.key>=NQ-2,left=n.cx<br.width/2;
+    if(lastRow)pts=[[n.cx,n.b+P],[n.cx,midY],[M.cx,midY],[M.cx,M.t-P]];
+    else{var sx=left?n.l-P:n.r+P,ox=left?n.l-Math.min(16,n.l-4):n.r+Math.min(16,br.width-n.r-4);
       pts=[[sx,n.cy],[ox,n.cy],[ox,midY],[M.cx,midY],[M.cx,M.t-P]];}
     var bp=document.createElementNS(NS,'path');bp.setAttribute('class','branch-line'+(a&&a.branch?' appear':''));bp.setAttribute('d',rpath(pts,12));bp.setAttribute('marker-end','url(#mk-p)');gb.appendChild(bp);
     var end=board.querySelector('.qend')||board.querySelector('.note.res');
@@ -511,16 +582,30 @@ function openNote(label,text,editI){
 }
 function closeModal(){modal.hidden=true;modal.innerHTML='';modalSc=null;}
 
-function nextEmpty(c){for(var i=0;i<4;i++)if(!c.a[i])return i;return 4;}
+function nextEmpty(c){for(var i=0;i<NQ;i++)if(!ok(c,i))return i;return NQ;}
 function choose(id){
   var c=null;
   for(var i=0;i<S.cases.length;i++)if(S.cases[i].sc===id&&S.cases[i].step<5)c=S.cases[i];
-  if(!c){S.seq=(S.seq||0)+1;c={id:Date.now().toString(36),n:S.seq,sc:id,a:['','','',''],drafts:{},q:0,step:2,key:null,move:'',result:'',created:Date.now()};S.cases.push(c);save();}
+  if(!c){S.seq=(S.seq||0)+1;c={id:Date.now().toString(36),n:S.seq,sc:id,a:QS.map(function(){return null;}),drafts:{},q:0,step:2,key:null,fix:null,move:'',result:'',created:Date.now()};S.cases.push(c);save();}
   cur=c.id;view='case';closeModal();render('top');
 }
+function fieldVal(id){var el=document.getElementById(id);return el?el.value:'';}
+/* прочитать форму текущего вопроса шага 2 в ответ нужной формы */
+function readQ(q){
+  var t=QS[q].t;
+  if(t==='u')return {u:fieldVal('a-u'),s:[fieldVal('a-s0'),fieldVal('a-s1'),fieldVal('a-s2')]};
+  if(t==='pick'){
+    var p=[];app.querySelectorAll('input[name="a-pick"]').forEach(function(x){if(x.checked)p.push(x.value);});
+    return {p:p,o:fieldVal('a-own')};
+  }
+  return fieldVal('ans');
+}
+function readFix(){return {emo:fieldVal('fix-emo'),th:fieldVal('fix-th'),act:fieldVal('fix-act')};}
 function copyText(c){
-  var s=sc(c.sc),t='Дело «'+s.t+'» раскрыто\n\n'+QS.map(function(q,i){return q.sum+': '+c.a[i];}).join('\n')+'\nМой новый ход: '+c.move+'\n\nМиссия: попробовать новый ход до '+deadline(c)+'.'+(c.result?'\nЧто произошло: '+c.result:'');
-  function fallback(){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}document.body.removeChild(ta);toast(ok?'Итог скопирован':'Не получилось скопировать. Выдели текст вручную');}
+  var s=sc(c.sc),t='Дело «'+s.t+'» раскрыто\n\n'+QS[0].sum+' '+ansText(0,c.a[0])+'\nКогда это происходит,\n'+
+    QS.slice(1).map(function(q,j){return q.sum+' '+ansText(j+1,c.a[j+1]);}).join('\n')+'\nЯ попробую: '+c.move+
+    '\n\nМиссия: попробовать новый ход до '+deadline(c)+'.'+(c.result?'\nЧто произошло: '+c.result:'');
+  function fallback(){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var done=false;try{done=document.execCommand('copy');}catch(e){}document.body.removeChild(ta);toast(done?'Итог скопирован':'Не получилось скопировать. Выдели текст вручную');}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast('Итог скопирован');},fallback);else fallback();
 }
 
@@ -531,7 +616,7 @@ document.addEventListener('click',function(e){
   switch(act){
     case 'start':view='pick';closeModal();render('top');break;
     case 'home':view='intro';render('top');break;
-    case 'open-case':cur=b.getAttribute('data-id');view='case';editMove=editResult=false;render('top');break;
+    case 'open-case':cur=b.getAttribute('data-id');view='case';editResult=false;render('top');break;
     case 'view-sc':openSc(+b.getAttribute('data-id'),b.getAttribute('data-ro'));break;
     case 'sc-nav':var idx=(modalSc-1+(+b.getAttribute('data-d'))+SCEN.length)%SCEN.length;openSc(SCEN[idx].id,false);break;
     case 'choose':choose(+b.getAttribute('data-id'));break;
@@ -542,34 +627,37 @@ document.addEventListener('click',function(e){
     case 'car-choose':choose(SCEN[carIdx].id);break;
     case 'close':closeModal();break;
     case 'add-ev':
-      el=document.getElementById('ans');var v=(el.value||'').trim();if(!v){shake(el);return;}
-      var before=[0,1,2,3].map(function(i){return segOn(c,i);});
-      var wasNew=!c.a[c.q];c.a[c.q]=v;if(c.drafts)delete c.drafts[c.q];
-      var segs=[];[0,1,2,3].forEach(function(i){if(segOn(c,i)&&!before[i])segs.push(i);});
-      anim={segs:segs,note:wasNew?c.q:null,closed:wasNew&&filled(c)===4};
-      c.q=nextEmpty(c);save();render('board');
-      if(c.q<4){el=document.getElementById('ans');if(el&&window.matchMedia('(min-width:901px)').matches)el.focus({preventScroll:true});}
+      var qi=Math.min(c.q,NQ-1),v=readQ(qi);
+      if(!has(qi,v)){shake(document.getElementById(QS[qi].t==='u'?'a-u':QS[qi].t==='pick'?'a-chips':'ans'));return;}
+      var before=QS.map(function(q,i){return segOn(c,i);});
+      var wasNew=!ok(c,qi);c.a[qi]=v;if(c.drafts)delete c.drafts[qi];
+      var segs=[];QS.forEach(function(q,i){if(segOn(c,i)&&!before[i])segs.push(i);});
+      anim={segs:segs,note:wasNew?qi:null};
+      c.q=nextEmpty(c);
+      if(c.q>=NQ){c.q=NQ-1;c.step=3;}  /* цепочка собрана — сразу шаг 3 */
+      save();render('board');
+      if(c.step===2){el=app.querySelector('#panel textarea');if(el&&window.matchMedia('(min-width:901px)').matches)el.focus({preventScroll:true});}
       break;
-    case 'prev-q':c.q=Math.max(0,c.q-1);save();render('panel');break;
+    case 'prev-q':c.q=Math.max(0,Math.min(c.q,NQ-1)-1);save();render('panel');break;
     case 'note':
       var i=b.getAttribute('data-i');
       if(i==='move'){openNote('Новый ход',c.move);break;}
       if(i==='res'){openNote('Что произошло',c.result);break;}
       i=+i;
-      if(c.step===3){c.key=i;save();render('panel');}
+      if(c.step===3&&PICKABLE.indexOf(i)>=0){c.key=i;save();render('panel');}
       else if(c.step===2){c.q=i;save();render('panel');}
-      else openNote(QS[i].short,c.a[i]);
+      else openNote(QS[i].short,ansText(i,c.a[i],true));
       break;
-    case 'edit-ev':var ei=+b.getAttribute('data-i');closeModal();c.step=2;c.q=ei;save();render('panel');break;
     case 'to-step':
       var n=+b.getAttribute('data-n');
-      if(n===2&&c.q<4&&filled(c)===4)c.q=4;
-      if(n===5&&!c.solvedAt)c.solvedAt=Date.now();
-      c.step=n;editMove=false;editResult=false;save();render(n===5?'top':'panel');break;
+      if(n===2&&filled(c)===NQ)c.q=NQ-1;
+      c.step=n;editResult=false;save();render('panel');break;
     case 'set-move':
-      el=document.getElementById('move');var m=(el.value||'').trim();if(!m){shake(el);return;}
-      var first=!c.move||c.move!==m;c.move=m;c.moveDraft='';editMove=false;anim=first?{branch:true}:null;save();render('board');break;
-    case 'edit-move':editMove=true;render('panel');break;
+      var f=readFix();if(!f.act.trim()){shake(document.getElementById('fix-act'));return;}
+      c.fix={emo:f.emo.trim(),th:f.th.trim(),act:f.act.trim()};c.fixDraft=null;
+      var first=c.move!==c.fix.act;c.move=c.fix.act;
+      if(!c.solvedAt)c.solvedAt=Date.now();
+      c.step=5;editResult=false;anim=first?{branch:true}:null;save();render('top');break;
     case 'save-result':
       el=document.getElementById('result');var r=(el.value||'').trim();if(!r){shake(el);return;}
       c.result=r;c.resultDraft='';editResult=false;anim={result:true};save();render('board');toast('Записано. Дело закрыто');break;
@@ -577,12 +665,15 @@ document.addEventListener('click',function(e){
     case 'copy':copyText(c);break;
   }
 });
-document.addEventListener('input',function(e){
-  var c=getCase();if(!c)return;
-  if(e.target.id==='ans'){c.drafts=c.drafts||{};c.drafts[c.q]=e.target.value;save();}
-  else if(e.target.id==='move'){c.moveDraft=e.target.value;save();}
-  else if(e.target.id==='result'){c.resultDraft=e.target.value;save();}
-});
+function onInput(e){
+  var c=getCase();if(!c||view!=='case')return;
+  var id=e.target.id||'';
+  if(c.step===2&&e.target.closest&&e.target.closest('#panel')){var qi=Math.min(c.q,NQ-1);c.drafts=c.drafts||{};c.drafts[qi]=readQ(qi);save();}
+  else if(id.indexOf('fix-')===0){c.fixDraft=readFix();save();}
+  else if(id==='result'){c.resultDraft=e.target.value;save();}
+}
+document.addEventListener('input',onInput);
+document.addEventListener('change',onInput);
 document.addEventListener('keydown',function(e){
   if(modal.hidden)return;
   if(e.key==='Escape')closeModal();
